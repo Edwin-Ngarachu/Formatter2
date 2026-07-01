@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visual E-commerce Table Formatter v4</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 30px auto; padding: 20px; background: #f5f7fa; color: #333; }
+        .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { margin-top: 0; color: #111; border-bottom: 2px solid #eef2f6; padding-bottom: 10px; }
+        
+        /* This locks the box size and forces a vertical scrollbar */
+        .visual-editor { 
+            width: 100%; 
+            height: 350px;       /* Fixed height so it never elongates the page */
+            max-height: 350px; 
+            padding: 15px; 
+            border: 2px dashed #ccd4dc; 
+            border-radius: 6px; 
+            background: #fff;
+            box-sizing: border-box;
+            overflow-y: scroll;  /* Forces scrolling inside the box */
+        }
+        .visual-editor:focus { border-color: #0070f3; outline: none; }
+        
+        .btn-group { margin: 20px 0 10px 0; display: flex; gap: 10px; }
+        
+        /* Format Button */
+        .btn-format { padding: 12px 24px; font-size: 15px; font-weight: 600; background: #0070f3; color: white; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .btn-format:hover { background: #0051b3; }
+        
+        /* Clear Button */
+        .btn-clear { padding: 12px 24px; font-size: 15px; font-weight: 600; background: #ea4335; color: white; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .btn-clear:hover { background: #c5221f; }
+        
+        #status { font-weight: 600; margin-top: 15px; padding: 10px; border-radius: 4px; display: none; }
+        .success { background: #e6f6ec; color: #137333; display: block !important; }
+        .info { background: #fff3cd; color: #856404; display: block !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Visual AI Table Formatter</h2>
+    <p style="color: #666; font-size: 14px;">Paste your AI description directly below. The box will scroll cleanly. Click the blue button to copy or the red button to reset.</p>
+    
+    <!-- This box has scrolling locked in -->
+    <div id="visualBox" class="visual-editor" contenteditable="true" placeholder="Paste visual text and tables here..."></div>
+    
+    <div class="btn-group">
+        <button class="btn-format" onclick="applyParametersAndCopy()">Fix Table Parameters & Copy</button>
+        <button class="btn-clear" onclick="clearEditor()">Clear Text</button>
+    </div>
+    
+    <div id="status"></div>
+</div>
+
+<script>
+function applyParametersAndCopy() {
+    let editor = document.getElementById('visualBox');
+    let tables = editor.querySelectorAll('table');
+    
+    if (tables.length === 0) {
+        showStatus("No tables seen in the box, but plain content copied!", "info");
+        copyToClipboard(editor.innerHTML);
+        return;
+    }
+    
+    tables.forEach(table => {
+        table.setAttribute('width', '800');
+        table.setAttribute('border', '1');
+        
+        table.style.width = "800px";
+        table.style.borderWidth = "1px";
+        table.style.borderStyle = "solid";
+        table.style.borderColor = "#000000"; 
+        table.style.borderCollapse = "collapse";
+        
+        table.querySelectorAll('th, td').forEach(cell => {
+            cell.style.border = "1px solid #000000";
+            cell.style.padding = "6px";
+        });
+    });
+    
+    copyToClipboard(editor.innerHTML);
+    showStatus(`Success! Locked ${tables.length} table(s) to 800px wide and copied!`, "success");
+}
+
+// Clear button logic
+function clearEditor() {
+    let editor = document.getElementById('visualBox');
+    editor.innerHTML = "";
+    editor.focus();
+    showStatus("Editor cleared!", "info");
+}
+
+function copyToClipboard(text) {
+    const blob = new Blob([text], { type: 'text/html' });
+    const data = [new ClipboardItem({ 'text/html': blob })];
+    navigator.clipboard.write(data);
+}
+
+function showStatus(message, type) {
+    let statusDiv = document.getElementById('status');
+    statusDiv.innerText = message;
+    statusDiv.className = type;
+    setTimeout(() => { statusDiv.style.display = "none"; }, 3000);
+}
+</script>
+
+</body>
+</html>
