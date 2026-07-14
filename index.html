@@ -83,6 +83,7 @@ function applyParametersAndCopy() {
     
     copyToClipboard(editor.innerHTML);
     showStatus(`Success! Locked ${tables.length} table(s) to 800px wide and copied!`, "success");
+    setTimeout(clearEditor, 5000);
 }
 
 // Clear button logic
